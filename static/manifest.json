@@ -1,0 +1,16 @@
+{
+  "name": "Aether Futuristic Weather Hub",
+  "short_name": "Aether",
+  "description": "A premium, futuristic weather forecast hub with interactive maps, canvas micro-animations, glassmorphism, and instant search.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0b10",
+  "theme_color": "#0a0b10",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/cloud-lightning.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}

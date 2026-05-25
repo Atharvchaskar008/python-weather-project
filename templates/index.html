@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER - Futuristic Weather Hub</title>
+    
+    <!-- Meta tags for SEO & PWA -->
+    <meta name="description" content="Aether is a premium, futuristic weather forecast hub with interactive maps, canvas micro-animations, glassmorphism, and instant search.">
+    <meta name="theme-color" content="#0a0b10">
+    <link rel="manifest" href="/static/manifest.json">
+    <link rel="shortcut icon" href="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/cloud-sun.svg" type="image/svg+xml">
+    
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons for clean vector design -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="dark-theme">
+    <!-- Dynamic Weather Canvas Background -->
+    <canvas id="weather-canvas"></canvas>
+    
+    <!-- Ambient Blur Gradients -->
+    <div class="ambient-glow" id="glow-primary"></div>
+    <div class="ambient-glow" id="glow-secondary"></div>
+    
+    <!-- Main App Container -->
+    <div class="app-container">
+        
+        <!-- Sidebar/Top Bar Controls -->
+        <header class="app-header">
+            <div class="logo-area">
+                <i data-lucide="cloud-lightning" class="logo-icon glow-svg"></i>
+                <h1>AETHER</h1>
+                <span class="badge">PRO</span>
+            </div>
+            
+            <div class="search-section">
+                <div class="search-bar-container">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search futuristic cities..." autocomplete="off">
+                    <button id="voice-btn" title="Voice Search">
+                        <i data-lucide="mic" id="voice-icon"></i>
+                    </button>
+                </div>
+                <button id="geolocate-btn" class="glass-btn" title="Current Location">
+                    <i data-lucide="map-pin"></i>
+                    <span class="btn-text">Auto-Detect</span>
+                </button>
+            </div>
+            
+            <div class="header-controls">
+                <!-- Unit Switcher -->
+                <div class="unit-toggle-container">
+                    <span class="unit-label">°C</span>
+                    <label class="switch">
+                        <input type="checkbox" id="unit-toggle">
+                        <span class="slider round"></span>
+                    </label>
+                    <span class="unit-label">°F</span>
+                </div>
+                
+                <!-- Background Music Toggle -->
+                <button id="audio-toggle-btn" class="glass-btn circle-btn" title="Toggle Ambient Audio">
+                    <i data-lucide="volume-x" id="audio-icon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Recent Searches Chip list -->
+        <div class="recent-searches" id="recent-searches-list">
+            <!-- Dynamically populated chips -->
+        </div>
+
+        <!-- Error Toast Notification -->
+        <div id="error-toast" class="error-toast hide">
+            <i data-lucide="alert-circle" class="toast-error-icon"></i>
+            <span id="error-message">City not found. Please try again!</span>
+            <button id="close-toast-btn"><i data-lucide="x"></i></button>
+        </div>
+
+        <!-- Main Dashboard Content Grid -->
+        <main class="dashboard-grid">
+            
+            <!-- LEFT COLUMN: Weather Displays -->
+            <section class="grid-left">
+                <!-- Loading State Overlay -->
+                <div id="weather-loader" class="loader-overlay hide">
+                    <div class="futuristic-spinner">
+                        <div class="spinner-circle spinner-1"></div>
+                        <div class="spinner-circle spinner-2"></div>
+                        <div class="spinner-text">SYNCING SATELLITES...</div>
+                    </div>
+                </div>
+
+                <!-- Card 1: Main Temp & Condition -->
+                <div class="glass-card main-weather-card" id="main-weather-card">
+                    <div class="card-glow"></div>
+                    <div class="main-card-header">
+                        <div class="city-info">
+                            <h2 id="city-name">--</h2>
+                            <p id="current-date">--</p>
+                        </div>
+                        <div class="weather-provider-badge">
+                            <span id="provider-name">--</span>
+                        </div>
+                    </div>
+                    
+                    <div class="main-weather-body">
+                        <div class="temp-section">
+                            <h1 id="temp-display">--<span class="temp-unit-symbol">°</span></h1>
+                            <div class="temp-range">
+                                <span class="temp-high"><i data-lucide="arrow-up" class="inline-icon"></i> <span id="temp-max">--</span>°</span>
+                                <span class="divider">/</span>
+                                <span class="temp-low"><i data-lucide="arrow-down" class="inline-icon"></i> <span id="temp-min">--</span>°</span>
+                            </div>
+                        </div>
+                        
+                        <div class="condition-section">
+                            <div class="icon-glow-container">
+                                <div class="icon-ambient-glow" id="icon-glow"></div>
+                                <img id="weather-icon-img" src="" alt="Weather Icon" class="main-weather-icon">
+                            </div>
+                            <h3 id="weather-desc">--</h3>
+                            <p id="feels-like-desc">Feels like <span id="feels-like-temp">--</span>°</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: 24-Hour Forecast Horizontal Scroll -->
+                <div class="glass-card hourly-forecast-card">
+                    <h3 class="card-title"><i data-lucide="clock"></i> Hourly Timeline (24h)</h3>
+                    <div class="hourly-slider" id="hourly-slider">
+                        <!-- Dynamically filled with hour slots -->
+                    </div>
+                </div>
+
+                <!-- Card 3: 5-Day Forecast list -->
+                <div class="glass-card daily-forecast-card">
+                    <h3 class="card-title"><i data-lucide="calendar"></i> 5-Day Forecast Outlook</h3>
+                    <div class="daily-list" id="daily-list">
+                        <!-- Dynamically populated daily list -->
+                    </div>
+                </div>
+            </section>
+            
+            <!-- RIGHT COLUMN: Metrics Grid & Maps -->
+            <section class="grid-right">
+                <!-- Metrics Details 2x3 Grid -->
+                <div class="metrics-grid">
+                    <!-- Metric: Wind Speed -->
+                    <div class="glass-card metric-card hover-glow">
+                        <div class="metric-header">
+                            <span class="metric-title"><i data-lucide="wind"></i> Wind Velocity</span>
+                        </div>
+                        <div class="metric-body">
+                            <div class="metric-value" id="wind-val">--</div>
+                            <div class="metric-unit" id="wind-unit-label">km/h</div>
+                        </div>
+                        <div class="metric-footer">
+                            <div class="wind-direction-gauge">
+                                <div class="compass-ring">
+                                    <div class="compass-pointer" id="compass-pointer"></div>
+                                </div>
+                                <span class="footer-note">Sensing Vector</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metric: Humidity -->
+                    <div class="glass-card metric-card hover-glow">
+                        <div class="metric-header">
+                            <span class="metric-title"><i data-lucide="droplet"></i> Relative Humidity</span>
+                        </div>
+                        <div class="metric-body">
+                            <div class="metric-value" id="humidity-val">--</div>
+                            <div class="metric-unit">%</div>
+                        </div>
+                        <div class="metric-footer">
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-fill" id="humidity-fill" style="width: 0%"></div>
+                            </div>
+                            <span class="footer-note" id="humidity-status">Normal range</span>
+                        </div>
+                    </div>
+
+                    <!-- Metric: UV Index / Solar Intensity -->
+                    <div class="glass-card metric-card hover-glow">
+                        <div class="metric-header">
+                            <span class="metric-title"><i data-lucide="sun"></i> Solar UV Index</span>
+                        </div>
+                        <div class="metric-body">
+                            <div class="metric-value" id="uv-val">--</div>
+                            <div class="metric-unit">UVI</div>
+                        </div>
+                        <div class="metric-footer">
+                            <div class="uv-scale-bar">
+                                <div class="uv-indicator" id="uv-indicator" style="left: 0%"></div>
+                            </div>
+                            <span class="footer-note" id="uv-status">Low risk</span>
+                        </div>
+                    </div>
+
+                    <!-- Metric: Barometric Pressure -->
+                    <div class="glass-card metric-card hover-glow">
+                        <div class="metric-header">
+                            <span class="metric-title"><i data-lucide="gauge"></i> Pressure</span>
+                        </div>
+                        <div class="metric-body">
+                            <div class="metric-value" id="pressure-val">--</div>
+                            <div class="metric-unit">hPa</div>
+                        </div>
+                        <div class="metric-footer">
+                            <span class="footer-note" id="pressure-status">Standard Atmosphere</span>
+                        </div>
+                    </div>
+
+                    <!-- Metric: Sunrise / Sunset -->
+                    <div class="glass-card metric-card double-width hover-glow">
+                        <div class="metric-header">
+                            <span class="metric-title"><i data-lucide="sunrise"></i> Solar Cycle</span>
+                        </div>
+                        <div class="metric-body sunrise-sunset-body">
+                            <div class="solar-time-node">
+                                <i data-lucide="sunrise" class="solar-icon sunrise-color"></i>
+                                <div>
+                                    <div class="solar-time-label">Sunrise</div>
+                                    <div class="solar-time-value" id="sunrise-val">--:--</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Semi-circular arc visualization of sun position -->
+                            <div class="solar-arc-container">
+                                <div class="solar-arc"></div>
+                                <div class="solar-sun" id="solar-sun"></div>
+                            </div>
+                            
+                            <div class="solar-time-node">
+                                <i data-lucide="sunset" class="solar-icon sunset-color"></i>
+                                <div>
+                                    <div class="solar-time-label">Sunset</div>
+                                    <div class="solar-time-value" id="sunset-val">--:--</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Google Weather Map -->
+                <div class="glass-card weather-map-card">
+                    <div class="card-glow"></div>
+                    <div class="map-header">
+                        <h3><i data-lucide="map"></i> Geospatial Visualizer</h3>
+                        <span class="map-lat-lon" id="map-coords">--° N, --° E</span>
+                    </div>
+                    <div class="map-wrapper">
+                        <!-- Custom styled map placeholder or active Google Map element -->
+                        <div id="google-weather-map"></div>
+                        <div class="map-overlay-badge">SATELLITE LIVE FEED</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- App Footer -->
+        <footer class="app-footer">
+            <p>Designed with glassmorphism & advanced particles. Synchronized in real-time. &copy; 2026 AETHER Inc.</p>
+        </footer>
+    </div>
+
+    <!-- Background Music Audio Elements -->
+    <audio id="bg-wind-audio" loop preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/2568/2568-84.wav" type="audio/wav">
+    </audio>
+    <audio id="bg-rain-audio" loop preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/2433/2433-84.wav" type="audio/wav">
+    </audio>
+    <audio id="bg-sunny-audio" loop preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/1234/1234.wav" type="audio/wav"> <!-- ambient summer wind/birds -->
+    </audio>
+
+    <!-- Main JavaScript Application -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
